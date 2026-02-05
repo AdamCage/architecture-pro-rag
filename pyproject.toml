@@ -1,0 +1,13 @@
+[project]
+name = "architecture-pro-rag"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "faiss-cpu>=1.13.2",
+    "langchain>=1.2.8",
+    "langchain-community>=0.4.1",
+    "langchain-ollama>=1.0.1",
+    "numpy>=2.4.2",
+]
