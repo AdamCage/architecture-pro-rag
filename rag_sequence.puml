@@ -1,0 +1,80 @@
+@startuml RAG Bot Sequence Diagram
+
+title Диаграмма последовательности обработки запроса RAG-ботом
+
+skinparam backgroundColor #FEFEFE
+skinparam sequenceArrowThickness 2
+skinparam roundcorner 10
+skinparam maxMessageSize 200
+
+actor "Пользователь" as User
+participant "evaluate.py\n(тестирование)" as Eval #LightBlue
+participant "rag_bot.py\n(RAG-пайплайн)" as Bot #LightGreen
+database "FAISS Index\n(векторный индекс)" as FAISS #Orange
+participant "Ollama\nembeddinggemma" as Embed #LightYellow
+participant "Ollama\ngemma3:1b" as LLM #Pink
+database "logs/\n(queries.jsonl)" as Logs #LightGray
+
+== Инициализация ==
+
+User -> Eval : Запуск evaluate.py
+Eval -> Eval : Загрузка golden_questions.txt
+Eval -> Bot : create_rag()
+Bot -> FAISS : Загрузка индекса
+Bot -> Embed : Инициализация эмбеддингов
+Bot -> LLM : Инициализация LLM
+Bot --> Eval : vectorstore, llm
+
+== Обработка вопроса ==
+
+loop Для каждого вопроса из golden set
+    Eval -> Bot : ask(question, vectorstore, llm)
+
+    Bot -> Embed : Эмбеддинг вопроса
+    Embed --> Bot : вектор вопроса
+
+    Bot -> FAISS : similarity_search_with_score(вопрос, k=3)
+    FAISS --> Bot : [(чанк, score), ...]
+
+    alt Нет результатов
+        Bot --> Eval : "I don't know..."
+    else best_score > RELEVANCE_THRESHOLD (1.15)
+        note right of Bot #FFCCCC
+            Сбой: нерелевантные чанки
+            Порог L2 distance превышен
+        end note
+        Bot --> Eval : "I don't know... (best match score: X.XX)"
+    else Релевантные чанки найдены
+        Bot -> Bot : filter_chunks()\n(фильтрация вредоносных)
+
+        alt Все чанки отфильтрованы
+            note right of Bot #FFCCCC
+                Сбой: все чанки вредоносные
+            end note
+            Bot --> Eval : "I don't know... (filtered)"
+        else Есть чистые чанки
+            Bot -> Bot : format_context()\n(объединение чанков)
+            Bot -> LLM : Промпт + контекст + вопрос
+            LLM --> Bot : Ответ модели
+
+            alt Ответ содержит Sources
+                Bot --> Bot : Ответ готов
+            else Нет Sources в ответе
+                Bot -> Bot : Добавление Sources
+            end
+        end
+    end
+
+    Bot -> Logs : log_query()\n(сохранение в JSONL)
+    Bot --> Eval : answer
+
+    Eval -> Eval : evaluate_answer()\n(сравнение с ожиданием)
+end
+
+== Генерация отчёта ==
+
+Eval -> Eval : Подсчёт accuracy\nАнализ пробелов\nРекомендации
+Eval -> Logs : Сохранение evaluation_results.md
+Eval --> User : Отчёт с результатами
+
+@enduml

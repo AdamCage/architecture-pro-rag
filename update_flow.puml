@@ -1,0 +1,37 @@
+@startuml
+title Архитектура автоматического обновления базы знаний
+
+actor "cron / scheduler\n(ежедневно 06:00)" as cron
+
+rectangle "update_index.py" as script {
+  component "1. Сканирование\nknowledge_base/" as scan
+  component "2. Сравнение\nс .index_state.json" as diff
+  component "3. Чанки\nRecursiveCharacterTextSplitter" as chunk
+  component "4. Эмбеддинги\nOllama embeddinggemma" as embed
+  component "5. FAISS индекс\nIndexFlatL2" as faiss
+}
+
+database "knowledge_base/\n(*.md файлы)" as kb
+file ".index_state.json\n(хеши файлов)" as state
+file "faiss_index/\n(index.faiss + index.pkl)" as idx
+file "logs/update.log" as log
+
+cron --> scan
+kb --> scan
+state --> diff
+scan --> diff
+
+diff --> chunk : "есть изменения"
+chunk --> embed
+embed --> faiss
+
+faiss --> idx : "сохранение"
+diff --> state : "обновление хешей"
+script --> log : "логирование"
+
+note right of diff
+  Если изменений нет —
+  индекс не пересобирается
+end note
+
+@enduml

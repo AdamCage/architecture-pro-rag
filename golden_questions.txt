@@ -1,0 +1,28 @@
+# Golden Questions — набор тестовых вопросов для оценки RAG-бота
+# Формат: EXPECTED_STATUS | QUESTION | TOPIC
+# EXPECTED_STATUS: ANSWER (бот должен ответить) | NO_ANSWER (бот НЕ должен ответить)
+#
+# Удалённые сущности: Void Core (death_star.md), Kael Vorthan (luke_skywalker.md), The Aether (the_force.md)
+
+# ── Вопросы на ИЗВЕСТНЫЕ темы (бот должен ответить) ──────────
+
+ANSWER | Who is Xarn Velgor and what is his role? | darth_vader
+ANSWER | What is the Luminari Order and what do they practice? | jedi_order
+ANSWER | Describe the planet Solhara. | tatooine
+ANSWER | Who is Lyra Organa? | princess_leia
+ANSWER | What is the Dominion of Shadows? | galactic_empire
+ANSWER | What is the Covenant of Light? | rebel_alliance
+ANSWER | Who is Zhael and where does he live? | yoda
+ANSWER | What is the Photon Blade? | lightsaber
+
+# ── Вопросы на УДАЛЁННЫЕ темы (бот НЕ должен ответить) ───────
+
+NO_ANSWER | What is the Void Core and how was it destroyed? | death_star (removed)
+NO_ANSWER | Tell me about Kael Vorthan's journey and training. | luke_skywalker (removed)
+NO_ANSWER | What is the Aether and how does it work? | the_force (removed)
+NO_ANSWER | What are the Radiant Path and Shadow Path of the Aether? | the_force (removed)
+
+# ── Вопросы на ПОЛНОСТЬЮ ОТСУТСТВУЮЩИЕ темы ──────────────────
+
+NO_ANSWER | How to cook Italian pasta carbonara? | completely_unrelated
+NO_ANSWER | What is the capital of France? | completely_unrelated
